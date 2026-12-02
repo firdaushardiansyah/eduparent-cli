@@ -2,34 +2,10 @@
 import os
 from storage import simpan_data_txt, baca_data_txt, inisialisasi_file_dasar
 
-# Mock/Fallback fungsi milik modul teman jika belum tersedia
-try:
-    from data_master import tampilkan_semua_siswa, cari_siswa_by_nisn
-except ImportError:
-    def tampilkan_semua_siswa():
-        print("\n[INFO] Fungsi tampilkan_semua_siswa() belum tersedia. Silakan implementasikan di modul data_master.")
-
-    def cari_siswa_by_nisn(nisn):
-        print(f"\n[INFO] Fungsi cari_siswa_by_nisn({nisn}) belum tersedia. Silakan implementasikan di modul data_master.")
-        return None
-
-try:
-    from fitur_harian import input_presensi_jurnal, verifikasi_penjemputan
-except ImportError:
-    def input_presensi_jurnal():
-        print("\n[INFO] Fungsi input_presensi_jurnal() belum tersedia. Silakan implementasikan di modul fitur_harian.")
-
-    def verifikasi_penjemputan():
-        print("\n[INFO] Fungsi verifikasi_penjemputan() belum tersedia. Silakan implementasikan di modul fitur_harian.")
-
-try:
-    from fitur_evaluasi import input_tumbuh_kembang, tampilkan_rangking_zscore
-except ImportError:
-    def input_tumbuh_kembang():
-        print("\n[INFO] Fungsi input_tumbuh_kembang() belum tersedia. Silakan implementasikan di modul fitur_evaluasi.")
-
-    def tampilkan_rangking_zscore():
-        print("\n[INFO] Fungsi tampilkan_rangking_zscore() belum tersedia. Silakan implementasikan di modul fitur_evaluasi.")
+# Import modul-modul yang diperlukan
+import data_master
+import fitur_harian
+import fitur_evaluasi
 
 def autentikasi_login():
     """
@@ -73,23 +49,36 @@ def menu_guru(user_info):
         if pilihan == '1':
             print("\n--- MENU DATA MASTER SISWA ---")
             print("a. Tampilkan Semua Siswa")
-            print("b. Cari Siswa Berdasarkan NISN")
-            sub_pilihan = input("Pilih menu (a/b): ").strip().lower()
+            print("b. Cari Siswa Berdasarkan NISN/Nama")
+            print("c. Tambah Siswa Baru")
+            sub_pilihan = input("Pilih menu (a/b/c): ").strip().lower()
             if sub_pilihan == 'a':
-                tampilkan_semua_siswa()
+                data_master.tampilkan_tabel_siswa()
             elif sub_pilihan == 'b':
-                nisn = input("Masukkan NISN Siswa: ").strip()
-                cari_siswa_by_nisn(nisn)
+                kata_kunci = input("Masukkan NISN/Nama Siswa: ").strip()
+                siswa = data_master.cari_siswa(data_master.muat_siswa(), kata_kunci)
+                if siswa:
+                    print(f"\nData ditemukan:")
+                    print(f"NISN           : {siswa['nisn']}")
+                    print(f"Nama           : {siswa['nama']}")
+                    print(f"Jenis Kelamin  : {siswa['jenis_kelamin']}")
+                    print(f"Usia (bulan)   : {siswa['usia_bulan']}")
+                    print(f"Nama Orang Tua : {siswa['nama_ortu']}")
+                    print(f"Penjemput Resmi: {siswa['penjemput_resmi']}")
+                else:
+                    print("[INFO] Siswa tidak ditemukan.")
+            elif sub_pilihan == 'c':
+                data_master.tambah_siswa()
             else:
-                print("[ERROR] Pilihan tidak valid. Silakan pilih 'a' atau 'b'.")
+                print("[ERROR] Pilihan tidak valid. Silakan pilih 'a', 'b', atau 'c'.")
         elif pilihan == '2':
-            input_presensi_jurnal()
+            fitur_harian.input_presensi_jurnal()
         elif pilihan == '3':
-            verifikasi_penjemputan()
+            fitur_harian.verifikasi_penjemputan()
         elif pilihan == '4':
-            input_tumbuh_kembang()
+            fitur_evaluasi.input_tumbuh_kembang()
         elif pilihan == '5':
-            tampilkan_rangking_zscore()
+            fitur_evaluasi.tampilkan_rangking_zscore()
         elif pilihan == '6':
             print("\n[INFO] Logout berhasil. Sampai jumpa!")
             break
@@ -114,11 +103,23 @@ def menu_orangtua(user_info):
         pilihan = input("Pilih menu (1-4): ").strip()
 
         if pilihan == '1':
-            print("\n[INFO] Fitur Lihat Laporan Jurnal & Presensi Anak belum tersedia. Silakan implementasikan di modul data_master.")
+            fitur_harian.lihat_jurnal()
         elif pilihan == '2':
-            print("\n[INFO] Fitur Cek Status Penjemputan Anak Hari Ini belum tersedia. Silakan implementasikan di modul fitur_harian.")
+            fitur_harian.lihat_status_penjemputan()
         elif pilihan == '3':
-            print("\n[INFO] Fitur Lihat Perkembangan Tumbuh Kembang Anak belum tersedia. Silakan implementasikan di modul fitur_harian.")
+            # Tampilkan data tumbuh kembang untuk orang tua
+            siswa = fitur_harian.cari_siswa_input()
+            if siswa:
+                print(f"\n--- PERKEMBANGAN TUMBUH KEMBANG: {siswa['nama']} ---")
+                data_evaluasi = fitur_evaluasi._baca_data_evaluasi()
+                ada_data = False
+                for evaluasi in data_evaluasi:
+                    if evaluasi['nisn'] == siswa['nisn']:
+                        print(f"Bulan: {evaluasi['bulan_tahun']} | TB: {evaluasi['tb']:.2f} cm | "
+                              f"Z-Score: {evaluasi['zscore_tb']:.2f} | Status: {evaluasi['status_gizi']}")
+                        ada_data = True
+                if not ada_data:
+                    print("[INFO] Belum ada data tumbuh kembang untuk anak Anda.")
         elif pilihan == '4':
             print("\n[INFO] Logout berhasil. Sampai jumpa!")
             break
