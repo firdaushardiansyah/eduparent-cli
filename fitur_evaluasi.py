@@ -203,11 +203,13 @@ def _baca_data_evaluasi():
             continue
 
         try:
-            zscore_tb = float(bagian[5])
             tb = float(bagian[2])
+            bb = float(bagian[3])
+            lk = float(bagian[4])
+            zscore_tb = float(bagian[5])
         except ValueError:
             print(
-                f"[ERROR] Nilai TB atau Z-Score pada baris {nomor_baris} "
+                f"[ERROR] Nilai TB, BB, LK, atau Z-Score pada baris {nomor_baris} "
                 "tidak valid dan dilewati."
             )
             continue
@@ -215,10 +217,14 @@ def _baca_data_evaluasi():
         if (
             not math.isfinite(zscore_tb)
             or not math.isfinite(tb)
+            or not math.isfinite(bb)
+            or not math.isfinite(lk)
             or tb <= 0
+            or bb <= 0
+            or lk <= 0
         ):
             print(
-                f"[ERROR] Nilai TB atau Z-Score pada baris {nomor_baris} "
+                f"[ERROR] Nilai TB, BB, LK, atau Z-Score pada baris {nomor_baris} "
                 "tidak valid dan dilewati."
             )
             continue
@@ -228,6 +234,8 @@ def _baca_data_evaluasi():
                 "nisn": bagian[0],
                 "bulan_tahun": bagian[1],
                 "tb": tb,
+                "bb": bb,
+                "lk": lk,
                 "zscore_tb": zscore_tb,
                 "status_gizi": bagian[6],
             }
