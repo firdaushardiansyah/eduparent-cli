@@ -47,6 +47,21 @@ def bersihkan_teks(teks):
     return teks.strip()
 
 
+def _input_catatan_opsional(label, default='Tidak diisi'):
+    while True:
+        nilai = bersihkan_teks(input(label))
+        if '|' in nilai:
+            print("Karakter '|' tidak boleh digunakan.")
+            continue
+        return nilai if nilai else default
+
+
+def _daftar_penjemput_resmi(penjemput_resmi):
+    if isinstance(penjemput_resmi, (list, tuple)):
+        return [str(nama).strip() for nama in penjemput_resmi if str(nama).strip()]
+    return [nama.strip() for nama in str(penjemput_resmi).split(',') if nama.strip()]
+
+
 def input_wajib(label):
     # Input teks yang tidak boleh kosong; diulang sampai diisi.
     while True:
@@ -199,6 +214,10 @@ def menu_presensi_jurnal():
     if presensi == 'HADIR':
         makan = input_wajib('Menu makan   : ')
         aktivitas = input_wajib('Aktivitas    : ')
+    elif presensi == 'IZIN':
+        aktivitas = _input_catatan_opsional('Keterangan izin: ')
+    elif presensi == 'SAKIT':
+        aktivitas = _input_catatan_opsional('Catatan kondisi kesehatan: ')
 
     baris = {'tanggal': tanggal_hari_ini(), 'nisn': siswa['nisn'],
              'status_presensi': presensi, 'catatan_makan': makan,
@@ -254,23 +273,8 @@ def menu_penjemputan():
             indeks = i
             break
 
-    if indeks == -1:
-        baris = {
-            'nisn': siswa['nisn'],
-            'tanggal': tanggal_hari_ini(),
-            'status_jemput': STATUS_BELUM,
-            'nama_penjemput': '-',
-            'waktu_jemput': '-',
-        }
-        if _simpan_baris_baru(FILE_JEMPUT, baris, KOLOM_JEMPUT):
-            print(
-                'Status awal dibuat: ' + STATUS_BELUM
-                + '. Jalankan menu ini lagi untuk verifikasi.'
-            )
-        return
-
-    baris = data[indeks]
-    if baris['status_jemput'] == STATUS_SUDAH:
+    if indeks != -1 and data[indeks]['status_jemput'] == STATUS_SUDAH:
+        baris = data[indeks]
         print(
             'Anak sudah dijemput oleh', baris['nama_penjemput'],
             'pada', baris['tanggal'], baris['waktu_jemput']
@@ -279,17 +283,22 @@ def menu_penjemputan():
 
     penjemput = input_wajib('Nama penjemput: ')
     waktu_jemput = waktu_sekarang()[11:16]
-    baris['status_jemput'] = STATUS_SUDAH
-    baris['nama_penjemput'] = penjemput
-    baris['waktu_jemput'] = waktu_jemput
-    data[indeks] = baris
-    if not _tulis_data_txt(FILE_JEMPUT, data, KOLOM_JEMPUT):
+    baris = {
+        'nisn': siswa['nisn'],
+        'tanggal': tanggal_hari_ini(),
+        'status_jemput': STATUS_SUDAH,
+        'nama_penjemput': penjemput,
+        'waktu_jemput': waktu_jemput,
+    }
+    if indeks == -1:
+        berhasil = _simpan_baris_baru(FILE_JEMPUT, baris, KOLOM_JEMPUT)
+    else:
+        data[indeks] = baris
+        berhasil = _tulis_data_txt(FILE_JEMPUT, data, KOLOM_JEMPUT)
+    if not berhasil:
         return
 
-    if isinstance(penjemput_resmi, (list, tuple)):
-        nama_resmi = [str(nama).strip() for nama in penjemput_resmi]
-    else:
-        nama_resmi = [str(penjemput_resmi).strip()]
+    nama_resmi = _daftar_penjemput_resmi(penjemput_resmi)
     if penjemput.lower() not in [nama.lower() for nama in nama_resmi]:
         print('PERINGATAN: penjemput tidak sesuai daftar resmi!')
         print('Penjemput resmi:', ', '.join(nama_resmi))
@@ -303,6 +312,26 @@ def menu_penjemputan():
 
 def verifikasi_penjemputan():
     menu_penjemputan()
+
+
+def lihat_rekap_jurnal():
+    # Menampilkan rekap seluruh jurnal harian siswa untuk Guru
+    data = _baca_data_txt(FILE_JURNAL, KOLOM_JURNAL)
+    if not data:
+        print('[INFO] Belum ada data jurnal harian.')
+        return
+
+    nama_by_nisn = {s['nisn']: s['nama'] for s in data_master.muat_siswa()}
+    print('\n--- REKAP JURNAL HARIAN SISWA ---')
+    print('-' * 75)
+    for j in data:
+        nama = nama_by_nisn.get(j['nisn'], '(Siswa dihapus)')
+        print(
+            f"{j['tanggal']} | {j['nisn']} | {nama} | {j['status_presensi']} | "
+            f"Makan: {j['catatan_makan']} | Catatan/Aktivitas: {j['aktivitas']}"
+        )
+    print('-' * 75)
+    print('Total catatan:', len(data))
 
 
 # ---------------------------------------------------------------------------
@@ -346,6 +375,16 @@ def lihat_status_penjemputan():
             d['nisn'] == siswa['nisn']
             and d['tanggal'] == tanggal_hari_ini()
         ):
+            if d['status_jemput'] == STATUS_SUDAH:
+                nama_resmi = [
+                    nama.lower()
+                    for nama in _daftar_penjemput_resmi(siswa.get('penjemput_resmi', ''))
+                ]
+                if d['nama_penjemput'].strip().lower() not in nama_resmi:
+                    print(
+                        f"[PERINGATAN KEAMANAN] Penjemput '{d['nama_penjemput']}' "
+                        f"tidak sesuai daftar resmi! Waktu kejadian: {d['tanggal']} {d['waktu_jemput']}"
+                    )
             print(
                 'Status:', d['status_jemput'],
                 '| Penjemput:', d['nama_penjemput'],
