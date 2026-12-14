@@ -8,7 +8,8 @@ Sistem manajemen PAUD berbasis CLI (Command Line Interface) untuk mengelola data
 1. **Data Master Siswa**
    - Lihat semua data siswa
    - Cari siswa berdasarkan NISN/Nama
-   - Tambah siswa baru
+   - Tambah siswa baru (otomatis membuat akun orang tua)
+   - Edit & hapus data siswa (*cascade delete* akun orang tua terkait)
 
 2. **Presensi & Jurnal Harian**
    - Input presensi (Hadir/Izin/Sakit/Alpa)
@@ -16,13 +17,13 @@ Sistem manajemen PAUD berbasis CLI (Command Line Interface) untuk mengelola data
    - Timestamp otomatis
 
 3. **Verifikasi Penjemputan**
-   - Verifikasi penjemput dengan daftar resmi
-   - Peringatan jika penjemput tidak sesuai
+   - Verifikasi penjemput dengan daftar resmi (*case-insensitive*)
+   - Penolakan otomatis jika penjemput tidak terdaftar (status tetap `BELUM_DIJEMPUT`)
    - Notifikasi otomatis ke orang tua
 
 4. **Evaluasi Tumbuh Kembang**
-   - Input data TB, BB, dan LK
-   - Hitung Z-Score TB/U otomatis
+   - Input usia (tahun), TB, BB, dan LK
+   - Hitung Z-Score TB/U otomatis beserta rincian perhitungannya
    - Tentukan status gizi
 
 5. **Ranking Z-Score**
@@ -92,7 +93,7 @@ nisn|tanggal|status_jemput|nama_penjemput|waktu_jemput
 
 ### tumbuh_kembang.txt
 ```
-nisn|bulan_tahun|tb|bb|lk|zscore_tb|status_gizi
+nisn|bulan_tahun|usia_tahun|tb|bb|lk|zscore_tb|status_gizi
 ```
 
 ## Algoritma yang Digunakan

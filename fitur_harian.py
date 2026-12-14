@@ -282,6 +282,33 @@ def menu_penjemputan():
         return
 
     penjemput = input_wajib('Nama penjemput: ')
+    nama_resmi = _daftar_penjemput_resmi(penjemput_resmi)
+    penjemput_cocok = False
+    for nama in nama_resmi:
+        if penjemput.strip().lower() == nama.lower():
+            penjemput_cocok = True
+            break
+
+    if not penjemput_cocok:
+        print('\n[PERINGATAN KEAMANAN] Penjemput tidak terdaftar / tidak sah!')
+        print(f"Nama '{penjemput}' tidak termasuk dalam daftar penjemput resmi.")
+        print('Daftar penjemput resmi:', ', '.join(nama_resmi))
+        print(f'Verifikasi DITOLAK! Status penjemputan tetap: {STATUS_BELUM}')
+
+        baris_belum = {
+            'nisn': siswa['nisn'],
+            'tanggal': tanggal_hari_ini(),
+            'status_jemput': STATUS_BELUM,
+            'nama_penjemput': '-',
+            'waktu_jemput': '-',
+        }
+        if indeks == -1:
+            _simpan_baris_baru(FILE_JEMPUT, baris_belum, KOLOM_JEMPUT)
+        else:
+            data[indeks] = baris_belum
+            _tulis_data_txt(FILE_JEMPUT, data, KOLOM_JEMPUT)
+        return
+
     waktu_jemput = waktu_sekarang()[11:16]
     baris = {
         'nisn': siswa['nisn'],
@@ -298,10 +325,6 @@ def menu_penjemputan():
     if not berhasil:
         return
 
-    nama_resmi = _daftar_penjemput_resmi(penjemput_resmi)
-    if penjemput.lower() not in [nama.lower() for nama in nama_resmi]:
-        print('PERINGATAN: penjemput tidak sesuai daftar resmi!')
-        print('Penjemput resmi:', ', '.join(nama_resmi))
     print('Status diperbarui:', STATUS_SUDAH)
     print(
         '[NOTIFIKASI untuk', siswa['nama_ortu'] + ']',

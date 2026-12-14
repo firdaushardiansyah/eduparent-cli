@@ -205,8 +205,33 @@ def edit_siswa():
     else:
         print('Gagal memperbarui data siswa.')
 
+def _hapus_akun_ortu_by_nisn(nisn):
+    # Menghapus baris akun orang tua dengan username == nisn dari users.txt (mode 'w')
+    if not os.path.exists(FILE_USERS):
+        return False, True
+
+    daftar_users = storage.baca_data_txt(FILE_USERS)
+    users_baru = []
+    akun_ditemukan = False
+    for baris in daftar_users:
+        bagian = baris.split('|')
+        if (
+            len(bagian) >= 3
+            and bagian[0].strip() == nisn
+            and bagian[2].strip() == ROLE_ORTU
+        ):
+            akun_ditemukan = True
+        else:
+            users_baru.append(baris)
+
+    if not akun_ditemukan:
+        return False, True
+
+    berhasil = storage.simpan_semua_data_txt(FILE_USERS, users_baru)
+    return True, berhasil
+
 def hapus_siswa():
-    # Menghapus data siswa berdasarkan NISN
+    # Menghapus data siswa berdasarkan NISN beserta akun login orang tua terkait
     daftar = muat_siswa()
     nisn = input('Masukkan NISN siswa yang akan dihapus: ').strip()
     indeks = -1
@@ -218,7 +243,9 @@ def hapus_siswa():
         print('[INFO] Siswa dengan NISN tersebut tidak ditemukan.')
         return
 
-    konfirmasi = input(f"Hapus siswa '{daftar[indeks]['nama']}' ({nisn})? (y/t): ").strip().lower()
+    konfirmasi = input(
+        f"Hapus siswa '{daftar[indeks]['nama']}' ({nisn}) beserta akun orang tuanya? (y/t): "
+    ).strip().lower()
     if konfirmasi != 'y':
         print('Penghapusan dibatalkan.')
         return
@@ -226,6 +253,13 @@ def hapus_siswa():
     daftar.pop(indeks)
     if _simpan_semua_siswa(daftar):
         print('Data siswa berhasil dihapus.')
+        ada_akun, sukses_akun = _hapus_akun_ortu_by_nisn(nisn)
+        if ada_akun and sukses_akun:
+            print(f"Akun login orang tua (username: {nisn}) berhasil ikut dihapus dari {FILE_USERS}.")
+        elif ada_akun and not sukses_akun:
+            print(f"[ERROR] Data siswa terhapus, tetapi gagal menghapus akun orang tua ({nisn}).")
+        else:
+            print(f"[INFO] Tidak ada akun orang tua dengan username '{nisn}' di {FILE_USERS}.")
     else:
         print('Gagal menghapus data siswa.')
 

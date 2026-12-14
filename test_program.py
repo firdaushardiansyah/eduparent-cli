@@ -38,8 +38,8 @@ def test_data_master():
 
 def test_fitur_evaluasi():
     print("\n=== TEST FITUR EVALUASI MODULE ===")
-    # Test hitung Z-Score
-    zscore = fitur_evaluasi.hitung_zscore_tb(102.0, 'P', 48)
+    # Test hitung Z-Score (usia dalam satuan tahun)
+    zscore = fitur_evaluasi.hitung_zscore_tb(102.0, 'P', 4)
     if zscore is not None:
         print(f"✓ Berhasil hitung Z-Score: {zscore:.2f}")
         status = fitur_evaluasi.tentukan_status_gizi(zscore)

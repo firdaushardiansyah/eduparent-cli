@@ -10,9 +10,9 @@ Dokumen ini adalah acuan resmi (*Single Source of Truth*) nama variabel, kunci (
 | :--- | :--- | :--- | :--- |
 | `storage.py` | **Firdaus** | **Aktif (100%)** | Operasi baca/tulis/timpa file teks & inisialisasi file default berjalan lancar. |
 | `main.py` | **Firdaus** | **Aktif (100%)** | Menu Utama, Routing Akses, Autentikasi Login, Binding Sesi Orang Tua, & Ubah Password aktif. |
-| `data_master.py` | Dzaky | **Aktif (100%)** | CRUD data master siswa serta auto-generate akun orang tua di `users.txt` saat tambah siswa. |
-| `fitur_harian.py` | Felya | **Aktif (100%)** | Presensi, jurnal harian, verifikasi penjemputan, serta tampilan baca-saja terikat NISN anak untuk Orang Tua. |
-| `fitur_evaluasi.py` | Dzakwan | **Aktif (100%)** | Input & kalkulasi Z-Score TB/U, ranking Z-Score, serta tampilan tumbuh kembang terikat NISN anak. |
+| `data_master.py` | Dzaky | **Aktif (100%)** | CRUD data master siswa, auto-generate akun orang tua saat tambah siswa, & *cascade delete* akun orang tua saat hapus siswa. |
+| `fitur_harian.py` | Felya | **Aktif (100%)** | Presensi, jurnal harian, verifikasi penjemputan ketat (penjemput tak terdaftar ditolak & status tetap `BELUM_DIJEMPUT`), serta tampilan baca-saja terikat NISN anak untuk Orang Tua. |
+| `fitur_evaluasi.py` | Dzakwan | **Aktif (100%)** | Input usia dalam satuan **tahun**, kalkulasi Z-Score TB/U dengan rincian perhitungan transparan, ranking Z-Score, serta tampilan tumbuh kembang terikat NISN anak. |
 
 ---
 
@@ -37,18 +37,19 @@ Data disimpan menggunakan format file teks sederhana dengan pemisah karakter gar
   1001|2026-11-01|Hadir|Makan Nasi Ayam|Bermain Balok Teks
   ```
 
-### 2.3 `penjemputan.txt` (Rancangan Format Modul Penjemputan)
+### 2.3 `penjemputan.txt` (Modul Penjemputan)
 * **Format:** `nisn|tanggal|status_jemput|nama_penjemput|waktu_jemput`
+* **Aturan Keamanan:** Nama penjemput dicocokkan *case-insensitive* terhadap `penjemput_resmi` siswa. Jika tidak terdaftar, sistem menolak verifikasi dengan peringatan keamanan dan status tetap `BELUM_DIJEMPUT`.
 * **Contoh Data:**
   ```text
   1001|2026-11-01|SUDAH_DIJEMPUT|Budi (Paman)|14:30
   ```
 
-### 2.4 `tumbuh_kembang.txt` (Rancangan Format Modul Evaluasi)
-* **Format:** `nisn|bulan_tahun|tb|bb|lk|zscore_tb|status_gizi`
+### 2.4 `tumbuh_kembang.txt` (Modul Evaluasi)
+* **Format:** `nisn|bulan_tahun|usia_tahun|tb|bb|lk|zscore_tb|status_gizi`
 * **Contoh Data:**
   ```text
-  1001|2026-10|95.5|14.2|48.0|0.25|Gizi Baik
+  0012345678|2026-12|4|102.5|15.2|48.5|0.54|Normal
   ```
 
 ---
@@ -91,13 +92,14 @@ penjemputan = {
 ### 3.3 Data Evaluasi Tumbuh Kembang (`fitur_evaluasi.py` - Dzakwan)
 ```python
 evaluasi = {
-    "nisn": "1001",                   # str
-    "bulan_tahun": "2026-10",         # str (YYYY-MM)
-    "tb": 95.5,                       # float (Input fisik pengguna)
-    "bb": 14.2,                       # float (Input fisik pengguna)
-    "lk": 48.0,                       # float (Input fisik pengguna)
-    "zscore_tb": 0.25,                # float (Hasil kalkulasi rumus z-score)
-    "status_gizi": "Gizi Baik"        # str (Hasil penentuan status)
+    "nisn": "0012345678",             # str
+    "bulan_tahun": "2026-12",         # str (YYYY-MM)
+    "usia_tahun": 4,                  # int (Satuan tahun, acuan 1-6 tahun)
+    "tb": 102.5,                      # float (Input fisik pengguna, cm)
+    "bb": 15.2,                       # float (Input fisik pengguna, kg)
+    "lk": 48.5,                       # float (Input fisik pengguna, cm)
+    "zscore_tb": 0.54,                # float (Hasil kalkulasi (TB - Median) / SD)
+    "status_gizi": "Normal"           # str (Hasil penentuan status)
 }
 ```
 
@@ -128,5 +130,6 @@ Agar `main.py` dapat mengintegrasikan seluruh file tanpa error, nama fungsi di m
 
 1. **Aturan Tipe Data & Input Pengguna:**
    * Angka ukur fisik (`tb`, `bb`, `lk`) **wajib dikonversi ke `float`** saat menerima input dari pengguna: `float(input())`.
-   * Nilai `zscore_tb` **bukan di-input pengguna**, melainkan **hasil kalkulasi fungsi** di `fitur_evaluasi.py`.
-2. **Karakter Terlarang:** Dilarang menginput karakter pipe (`|`) di dalam teks input terminal pengguna untuk menghindari kesalahan parsing string (`.split('|')`).
+   * Usia pada evaluasi tumbuh kembang diinput dan dihitung dalam **satuan tahun** (`int`), sedangkan nilai `zscore_tb` merupakan **hasil kalkulasi fungsi** di `fitur_evaluasi.py` beserta rincian perhitungannya.
+2. **Sinkronisasi Hapus Data (*Cascade Delete*):** Menghapus siswa via `hapus_siswa()` wajib menghapus akun orang tua terkait (`username == nisn`) dari `users.txt` menggunakan mode `'w'`.
+3. **Karakter Terlarang:** Dilarang menginput karakter pipe (`|`) di dalam teks input terminal pengguna untuk menghindari kesalahan parsing string (`.split('|')`).
