@@ -37,7 +37,7 @@ def menu_guru(user_info):
         print(f"   PANEL GURU - Selamat Datang, {user_info['nama']}!")
         print("="*45)
         print("1. Lihat & Cari Data Master Siswa")
-        print("2. Input Presensi & Jurnal Harian")
+        print("2. Presensi & Jurnal Harian")
         print("3. Verifikasi Status Penjemputan Anak")
         print("4. Input Evaluasi Tumbuh Kembang (TB/BB)")
         print("5. Lihat Urutan/Ranking Z-Score Siswa")
@@ -51,28 +51,48 @@ def menu_guru(user_info):
             print("a. Tampilkan Semua Siswa")
             print("b. Cari Siswa Berdasarkan NISN/Nama")
             print("c. Tambah Siswa Baru")
-            sub_pilihan = input("Pilih menu (a/b/c): ").strip().lower()
+            print("d. Edit / Ubah Data Siswa")
+            print("e. Hapus Data Siswa")
+            sub_pilihan = input("Pilih menu (a/b/c/d/e): ").strip().lower()
             if sub_pilihan == 'a':
                 data_master.tampilkan_tabel_siswa()
             elif sub_pilihan == 'b':
                 kata_kunci = input("Masukkan NISN/Nama Siswa: ").strip()
-                siswa = data_master.cari_siswa(data_master.muat_siswa(), kata_kunci)
-                if siswa:
-                    print(f"\nData ditemukan:")
-                    print(f"NISN           : {siswa['nisn']}")
-                    print(f"Nama           : {siswa['nama']}")
-                    print(f"Jenis Kelamin  : {siswa['jenis_kelamin']}")
-                    print(f"Usia (bulan)   : {siswa['usia_bulan']}")
-                    print(f"Nama Orang Tua : {siswa['nama_ortu']}")
-                    print(f"Penjemput Resmi: {siswa['penjemput_resmi']}")
+                if not kata_kunci:
+                    print("[ERROR] Kata kunci pencarian tidak boleh kosong.")
                 else:
-                    print("[INFO] Siswa tidak ditemukan.")
+                    hasil = data_master.cari_semua_siswa(data_master.muat_siswa(), kata_kunci)
+                    if hasil:
+                        print(f"\nDitemukan {len(hasil)} data:")
+                        for siswa in hasil:
+                            print("-" * 35)
+                            print(f"NISN           : {siswa['nisn']}")
+                            print(f"Nama           : {siswa['nama']}")
+                            print(f"Jenis Kelamin  : {siswa['jenis_kelamin']}")
+                            print(f"Usia (bulan)   : {siswa['usia_bulan']}")
+                            print(f"Nama Orang Tua : {siswa['nama_ortu']}")
+                            print(f"Penjemput Resmi: {siswa['penjemput_resmi']}")
+                    else:
+                        print("[INFO] Siswa tidak ditemukan.")
             elif sub_pilihan == 'c':
                 data_master.tambah_siswa()
+            elif sub_pilihan == 'd':
+                data_master.edit_siswa()
+            elif sub_pilihan == 'e':
+                data_master.hapus_siswa()
             else:
-                print("[ERROR] Pilihan tidak valid. Silakan pilih 'a', 'b', atau 'c'.")
+                print("[ERROR] Pilihan tidak valid. Silakan pilih 'a'-'e'.")
         elif pilihan == '2':
-            fitur_harian.input_presensi_jurnal()
+            print("\n--- MENU PRESENSI & JURNAL HARIAN ---")
+            print("a. Input Presensi & Jurnal Harian")
+            print("b. Lihat Rekap Jurnal Harian")
+            sub_jurnal = input("Pilih menu (a/b): ").strip().lower()
+            if sub_jurnal == 'a':
+                fitur_harian.input_presensi_jurnal()
+            elif sub_jurnal == 'b':
+                fitur_harian.lihat_rekap_jurnal()
+            else:
+                print("[ERROR] Pilihan tidak valid. Silakan pilih 'a' atau 'b'.")
         elif pilihan == '3':
             fitur_harian.verifikasi_penjemputan()
         elif pilihan == '4':
@@ -115,8 +135,11 @@ def menu_orangtua(user_info):
                 ada_data = False
                 for evaluasi in data_evaluasi:
                     if evaluasi['nisn'] == siswa['nisn']:
-                        print(f"Bulan: {evaluasi['bulan_tahun']} | TB: {evaluasi['tb']:.2f} cm | "
-                              f"Z-Score: {evaluasi['zscore_tb']:.2f} | Status: {evaluasi['status_gizi']}")
+                        print(
+                            f"Bulan: {evaluasi['bulan_tahun']} | TB: {evaluasi['tb']:.2f} cm | "
+                            f"BB: {evaluasi['bb']:.2f} kg | LK: {evaluasi['lk']:.2f} cm | "
+                            f"Z-Score: {evaluasi['zscore_tb']:.2f} | Status: {evaluasi['status_gizi']}"
+                        )
                         ada_data = True
                 if not ada_data:
                     print("[INFO] Belum ada data tumbuh kembang untuk anak Anda.")
