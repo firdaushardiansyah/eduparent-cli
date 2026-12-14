@@ -37,6 +37,10 @@ def inisialisasi_file_dasar():
     """
     files_default = {
         "users.txt": "guru|123|guru|Ibu Guru Ani\nortu|123|orang_tua|Bapak Ahmad",
+        "siswa.txt": (
+            "0012345678|Aisyah Putri|P|48|Budi Santoso|Budi Santoso\n"
+            "0012345679|Rafi Pratama|L|52|Sari Dewi|Sari Dewi"
+        ),
         "jurnal.txt": "",
         "penjemputan.txt": "",
         "tumbuh_kembang.txt": ""
