@@ -337,8 +337,20 @@ def lihat_rekap_jurnal():
 # ---------------------------------------------------------------------------
 # TAMPILAN UNTUK ORANG TUA (BACA-SAJA)
 # ---------------------------------------------------------------------------
-def lihat_jurnal():
-    siswa = cari_siswa_input()
+def _cari_siswa_by_nisn(nisn):
+    nisn_bersih = str(nisn).strip()
+    if not nisn_bersih:
+        print('[ERROR] NISN siswa tidak valid.')
+        return None
+    siswa = data_master.cari_siswa_by_nisn(nisn_bersih)
+    if siswa is None:
+        print(f'[INFO] Data siswa dengan NISN {nisn_bersih} tidak ditemukan.')
+        return None
+    return siswa
+
+
+def lihat_jurnal(nisn):
+    siswa = _cari_siswa_by_nisn(nisn)
     if siswa is None:
         return
 
@@ -365,8 +377,8 @@ def lihat_jurnal():
           '| Sakit:', rekap['SAKIT'], '| Alpa:', rekap['ALPA'])
 
 
-def lihat_status_penjemputan():
-    siswa = cari_siswa_input()
+def lihat_status_penjemputan(nisn):
+    siswa = _cari_siswa_by_nisn(nisn)
     if siswa is None:
         return
 

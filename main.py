@@ -1,6 +1,11 @@
 # main.py
 import os
-from storage import simpan_data_txt, baca_data_txt, inisialisasi_file_dasar
+from storage import (
+    simpan_data_txt,
+    baca_data_txt,
+    simpan_semua_data_txt,
+    inisialisasi_file_dasar,
+)
 
 # Import modul-modul yang diperlukan
 import data_master
@@ -106,48 +111,79 @@ def menu_guru(user_info):
             print("[ERROR] Pilihan tidak valid. Silakan pilih menu antara 1 hingga 6.")
 
 
+def ubah_password(username):
+    """
+    Mengubah password pengguna yang sedang login dengan memperbarui baris pada users.txt.
+    """
+    print("\n--- UBAH PASSWORD ---")
+    password_lama = input("Masukkan Password Lama : ").strip()
+    password_baru = input("Masukkan Password Baru : ").strip()
+
+    if not password_baru:
+        print("[ERROR] Password baru tidak boleh kosong.")
+        return
+    if '|' in password_baru:
+        print("[ERROR] Password baru tidak boleh mengandung karakter '|'.")
+        return
+
+    daftar_baris = baca_data_txt("users.txt")
+    ditemukan = False
+    for i in range(len(daftar_baris)):
+        parts = daftar_baris[i].split('|')
+        if len(parts) >= 4 and parts[0] == username:
+            ditemukan = True
+            if parts[1] != password_lama:
+                print("[ERROR] Password lama salah. Password gagal diubah.")
+                return
+            parts[1] = password_baru
+            daftar_baris[i] = f"{parts[0]}|{parts[1]}|{parts[2]}|{parts[3]}"
+            break
+
+    if not ditemukan:
+        print("[ERROR] Data akun tidak ditemukan.")
+        return
+
+    if simpan_semua_data_txt("users.txt", daftar_baris):
+        print("[INFO] Password berhasil diubah! Silakan gunakan password baru saat login berikutnya.")
+    else:
+        print("[ERROR] Gagal menyimpan password baru.")
+
+
 def menu_orangtua(user_info):
     """
     Menampilkan menu untuk pengguna dengan peran orangtua.
     """
+    nisn_anak = user_info['username']
+    data_anak = data_master.cari_siswa_by_nisn(nisn_anak)
+    nama_anak = data_anak['nama'] if data_anak else f"NISN {nisn_anak}"
+
     while True:
-        print("\n" +"="*45)
+        print("\n" + "=" * 45)
         print(f"   PANEL ORANGTUA - Selamat Datang, {user_info['nama']}!")
-        print("="*45)
+        print(f"   Anak Terhubung: {nama_anak} (NISN: {nisn_anak})")
+        print("=" * 45)
         print("1. Lihat Laporan Jurnal & Presensi Anak")
         print("2. Cek Status Penjemputan Anak Hari Ini")
         print("3. Lihat Perkembangan Tumbuh Kembang Anak")
-        print("4. Logout / Keluar")
-        print("="*45)
+        print("4. Ubah Password")
+        print("5. Logout / Keluar")
+        print("=" * 45)
 
-        pilihan = input("Pilih menu (1-4): ").strip()
+        pilihan = input("Pilih menu (1-5): ").strip()
 
         if pilihan == '1':
-            fitur_harian.lihat_jurnal()
+            fitur_harian.lihat_jurnal(nisn_anak)
         elif pilihan == '2':
-            fitur_harian.lihat_status_penjemputan()
+            fitur_harian.lihat_status_penjemputan(nisn_anak)
         elif pilihan == '3':
-            # Tampilkan data tumbuh kembang untuk orang tua
-            siswa = fitur_harian.cari_siswa_input()
-            if siswa:
-                print(f"\n--- PERKEMBANGAN TUMBUH KEMBANG: {siswa['nama']} ---")
-                data_evaluasi = fitur_evaluasi._baca_data_evaluasi()
-                ada_data = False
-                for evaluasi in data_evaluasi:
-                    if evaluasi['nisn'] == siswa['nisn']:
-                        print(
-                            f"Bulan: {evaluasi['bulan_tahun']} | TB: {evaluasi['tb']:.2f} cm | "
-                            f"BB: {evaluasi['bb']:.2f} kg | LK: {evaluasi['lk']:.2f} cm | "
-                            f"Z-Score: {evaluasi['zscore_tb']:.2f} | Status: {evaluasi['status_gizi']}"
-                        )
-                        ada_data = True
-                if not ada_data:
-                    print("[INFO] Belum ada data tumbuh kembang untuk anak Anda.")
+            fitur_evaluasi.tampilkan_tumbuh_kembang_anak(nisn_anak)
         elif pilihan == '4':
+            ubah_password(user_info['username'])
+        elif pilihan == '5':
             print("\n[INFO] Logout berhasil. Sampai jumpa!")
             break
         else:
-            print("[ERROR] Pilihan tidak valid. Silakan pilih menu antara 1 hingga 4.")
+            print("[ERROR] Pilihan tidak valid. Silakan pilih menu antara 1 hingga 5.")
 
 def main():
     """

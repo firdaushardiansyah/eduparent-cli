@@ -3,6 +3,9 @@ import os
 import storage
 
 FILE_SISWA = 'siswa.txt'
+FILE_USERS = 'users.txt'
+PASSWORD_DEFAULT_ORTU = 'ortu123'
+ROLE_ORTU = 'orang_tua'
 
 def muat_siswa():
     # Jika file belum ada sama sekali, inisialisasi file dasar terlebih dahulu
@@ -39,6 +42,17 @@ def _simpan_semua_siswa(daftar):
     except OSError as e:
         print(f"[ERROR Storage] Gagal menyimpan ke {FILE_SISWA}: {e}")
         return False
+
+def cari_siswa_by_nisn(nisn):
+    # Mencari satu siswa berdasarkan NISN persis
+    target = str(nisn).strip()
+    if not target:
+        return None
+    daftar = muat_siswa()
+    for s in daftar:
+        if s['nisn'] == target:
+            return s
+    return None
 
 def cari_siswa(daftar, kata_kunci):
     # Menggunakan Linear Search: prioritaskan NISN persis, lalu kecocokan nama parsial (case-insensitive)
@@ -110,16 +124,35 @@ def _input_usia_valid(label, default=None):
             return usia
         print("[ERROR] Usia harus berupa angka antara 1 hingga 84 bulan.")
 
+def _username_sudah_ada(username):
+    # Mengecek apakah username sudah terdaftar di file users.txt
+    if not os.path.exists(FILE_USERS):
+        return False
+    daftar_users = storage.baca_data_txt(FILE_USERS)
+    for baris in daftar_users:
+        bagian = baris.split('|')
+        if len(bagian) >= 1 and bagian[0].strip() == username:
+            return True
+    return False
+
 def tambah_siswa():
-    # Menambahkan data siswa baru ke file txt
+    # Menambahkan data siswa baru ke file txt dan membuat akun orang tua otomatis
     daftar = muat_siswa()
     while True:
         nisn = input('NISN            : ').strip()
         if not nisn.isdecimal():
             print('[ERROR] NISN harus berupa angka dan tidak boleh kosong.')
             continue
-        if any(s['nisn'] == nisn for s in daftar):
-            print('NISN sudah terdaftar!')
+        duplikat_siswa = False
+        for s in daftar:
+            if s['nisn'] == nisn:
+                duplikat_siswa = True
+                break
+        if duplikat_siswa:
+            print('[ERROR] NISN sudah terdaftar pada data siswa!')
+            return
+        if _username_sudah_ada(nisn):
+            print('[ERROR] Username (NISN) sudah terdaftar pada data pengguna!')
             return
         break
 
@@ -135,6 +168,15 @@ def tambah_siswa():
     sukses = storage.simpan_data_txt(FILE_SISWA, baris_baru)
     if sukses:
         print('Siswa berhasil ditambahkan.')
+        baris_akun = f"{nisn}|{PASSWORD_DEFAULT_ORTU}|{ROLE_ORTU}|{ortu}"
+        if storage.simpan_data_txt(FILE_USERS, baris_akun):
+            print('\n--- AKUN ORANG TUA OTOMATIS DIBUAT ---')
+            print(f'Nama Orang Tua   : {ortu}')
+            print(f'Username (NISN)  : {nisn}')
+            print(f'Password Default : {PASSWORD_DEFAULT_ORTU}')
+            print('--------------------------------------')
+        else:
+            print('[ERROR] Data siswa tersimpan, tetapi gagal membuat akun orang tua.')
     else:
         print('Gagal menyimpan siswa.')
 

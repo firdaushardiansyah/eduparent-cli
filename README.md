@@ -30,9 +30,10 @@ Sistem manajemen PAUD berbasis CLI (Command Line Interface) untuk mengelola data
    - Sorting otomatis (Bubble Sort)
 
 ### Untuk Orang Tua:
-1. Lihat jurnal dan presensi anak
-2. Cek status penjemputan hari ini
-3. Pantau perkembangan tumbuh kembang
+1. Lihat jurnal dan presensi anak (otomatis sesuai akun anak)
+2. Cek status penjemputan hari ini (otomatis sesuai akun anak)
+3. Pantau perkembangan tumbuh kembang anak (otomatis sesuai akun anak)
+4. Ubah password mandiri
 
 ## Cara Menjalankan
 
@@ -53,8 +54,8 @@ python main.py
 - Password: `123`
 
 **Orang Tua:**
-- Username: `ortu`
-- Password: `123`
+- Username: `<NISN siswa>` (contoh dummy: `0012345678` / `0012345679`)
+- Password default: `ortu123` (otomatis dibuat saat guru menambah siswa baru)
 
 ## Struktur File
 

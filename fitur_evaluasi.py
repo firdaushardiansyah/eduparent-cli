@@ -272,3 +272,29 @@ def tampilkan_rangking_zscore():
             f"{evaluasi['tb']:<12.2f}{evaluasi['zscore_tb']:<10.2f}"
             f"{evaluasi['status_gizi']}"
         )
+
+
+def tampilkan_tumbuh_kembang_anak(nisn):
+    """
+    Menampilkan data evaluasi tumbuh kembang khusus untuk satu anak berdasarkan NISN.
+    """
+    pencarian_tersedia, siswa = _cari_siswa(str(nisn).strip())
+    if not pencarian_tersedia:
+        return
+    if siswa is None:
+        print(f"[INFO] Data siswa dengan NISN {nisn} tidak ditemukan.")
+        return
+
+    print(f"\n--- PERKEMBANGAN TUMBUH KEMBANG: {siswa['nama']} ---")
+    data_evaluasi = _baca_data_evaluasi()
+    ada_data = False
+    for evaluasi in data_evaluasi:
+        if evaluasi["nisn"] == siswa["nisn"]:
+            print(
+                f"Bulan: {evaluasi['bulan_tahun']} | TB: {evaluasi['tb']:.2f} cm | "
+                f"BB: {evaluasi['bb']:.2f} kg | LK: {evaluasi['lk']:.2f} cm | "
+                f"Z-Score: {evaluasi['zscore_tb']:.2f} | Status: {evaluasi['status_gizi']}"
+            )
+            ada_data = True
+    if not ada_data:
+        print("[INFO] Belum ada data tumbuh kembang untuk anak Anda.")
