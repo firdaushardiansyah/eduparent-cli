@@ -68,14 +68,28 @@ def cari_siswa(daftar, kata_kunci):
     return None
 
 def cari_semua_siswa(daftar, kata_kunci):
-    # Mengembalikan semua siswa yang cocok NISN atau mengandung potongan nama (case-insensitive)
+    # Mengembalikan semua siswa yang cocok substring NISN atau nama (case-insensitive)
     kata = kata_kunci.strip().lower()
     if not kata:
         return []
     hasil = []
-    for s in daftar:
-        if s['nisn'] == kata_kunci.strip() or kata in s['nama'].lower():
-            hasil.append(s)
+    
+    # Baca langsung dari siswa.txt untuk partial match
+    baris_teks = storage.baca_data_txt(FILE_SISWA)
+    for baris in baris_teks:
+        parts = baris.split('|')
+        if len(parts) == 6:
+            # Pencocokan substring pada NISN (parts[0]) atau Nama (parts[1])
+            if kata in parts[0].lower() or kata in parts[1].lower():
+                siswa = {
+                    'nisn': parts[0],
+                    'nama': parts[1],
+                    'jenis_kelamin': parts[2],
+                    'usia_bulan': parts[3],
+                    'nama_ortu': parts[4],
+                    'penjemput_resmi': parts[5]
+                }
+                hasil.append(siswa)
     return hasil
 
 def tampilkan_tabel_siswa():
