@@ -103,7 +103,16 @@ def menu_guru(user_info):
         elif pilihan == '4':
             fitur_evaluasi.input_tumbuh_kembang()
         elif pilihan == '5':
-            fitur_evaluasi.tampilkan_rangking_zscore()
+            print("\n--- MENU EVALUASI ---")
+            print("a. Tampilkan Semua Rangking Z-Score")
+            print("b. Hanya tampilkan Z-Score rendah")
+            sub_evaluasi = input("Pilih menu (a/b): ").strip().lower()
+            if sub_evaluasi == 'a':
+                fitur_evaluasi.tampilkan_rangking_zscore()
+            elif sub_evaluasi == 'b':
+                fitur_evaluasi.tampilkan_zscore_rendah()
+            else:
+                print("[ERROR] Pilihan tidak valid. Silakan pilih 'a' atau 'b'.")
         elif pilihan == '6':
             print("\n[INFO] Logout berhasil. Sampai jumpa!")
             break

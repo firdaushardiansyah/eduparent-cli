@@ -393,6 +393,53 @@ def tampilkan_rangking_zscore():
         )
     print("-" * 86)
 
+#rendah n sangat rendah
+def tampilkan_zscore_rendah():
+    print("\n--- Z-SCORE TB/U RENDAH ---")
+    data_evaluasi = _baca_data_evaluasi()
+    if len(data_evaluasi) == 0:
+        print("[INFO] Belum ada data evaluasi yang dapat ditampilkan.")
+        return
+
+    siswa_by_nisn = {}
+    if callable(getattr(data_master, "muat_siswa", None)):
+        for s in data_master.muat_siswa():
+            siswa_by_nisn[s["nisn"]] = s
+
+    data_rendah = [
+        e for e in data_evaluasi if e["zscore_tb"] < -2
+    ]
+    if len(data_rendah) == 0:
+        print("[INFO] Tidak ada siswa dengan Z-Score TB/U rendah.")
+        return
+
+    data_rendah = _urutkan_zscore_menurun(data_rendah)
+    print("Rumus Z-Score TB/U = (TB - Median Acuan) / Simpangan Baku (SD)")
+    print("-" * 86)
+    print(
+        f"{'No.':<5}{'NISN':<14}{'Bulan':<10}{'Usia':<8}"
+        f"{'TB (cm)':<10}{'Acuan(Med/SD)':<16}{'Z-Score':<10}Status"
+    )
+    print("-" * 86)
+    for indeks, evaluasi in enumerate(data_rendah, start=1):
+        usia_th = evaluasi["usia_tahun"]
+        usia_label = f"{usia_th} th" if usia_th is not None else "-"
+        siswa_info = siswa_by_nisn.get(evaluasi["nisn"], {})
+        jk = str(siswa_info.get("jenis_kelamin", "")).strip().upper()
+        kunci = (jk, usia_th)
+        if usia_th is not None and kunci in ACUAN_TB:
+            med, sd = ACUAN_TB[kunci]
+            acuan_label = f"{med:.1f}/{sd:.1f}"
+        else:
+            acuan_label = "-"
+
+        print(
+            f"{indeks:<5}{evaluasi['nisn']:<14}{evaluasi['bulan_tahun']:<10}"
+            f"{usia_label:<8}{evaluasi['tb']:<10.2f}{acuan_label:<16}"
+            f"{evaluasi['zscore_tb']:<10.2f}{evaluasi['status_gizi']}"
+        )
+    print("-" * 86)
+
 
 def tampilkan_tumbuh_kembang_anak(nisn):
     """
