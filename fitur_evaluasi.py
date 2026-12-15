@@ -453,21 +453,25 @@ def tampilkan_tumbuh_kembang_anak(nisn):
         return
 
     print(f"\n--- PERKEMBANGAN TUMBUH KEMBANG: {siswa['nama']} ---")
-    data_evaluasi = _baca_data_evaluasi()
+    data_evaluasi = [
+        evaluasi
+        for evaluasi in _baca_data_evaluasi()
+        if evaluasi["nisn"] == siswa["nisn"]
+    ]
+    data_evaluasi.sort(key=lambda evaluasi: evaluasi["bulan_tahun"])
     nomor = 0
     for evaluasi in data_evaluasi:
-        if evaluasi["nisn"] == siswa["nisn"]:
-            nomor += 1
-            print(f"\n[Catatan #{nomor} - Bulan Pengukuran: {evaluasi['bulan_tahun']}]")
-            _tampilkan_rincian_perhitungan(
-                siswa["nama"],
-                siswa.get("jenis_kelamin", "-"),
-                evaluasi["usia_tahun"],
-                evaluasi["tb"],
-                evaluasi["bb"],
-                evaluasi["lk"],
-                evaluasi["zscore_tb"],
-                evaluasi["status_gizi"],
-            )
+        nomor += 1
+        print(f"\n[Catatan #{nomor} - Bulan Pengukuran: {evaluasi['bulan_tahun']}]")
+        _tampilkan_rincian_perhitungan(
+            siswa["nama"],
+            siswa.get("jenis_kelamin", "-"),
+            evaluasi["usia_tahun"],
+            evaluasi["tb"],
+            evaluasi["bb"],
+            evaluasi["lk"],
+            evaluasi["zscore_tb"],
+            evaluasi["status_gizi"],
+        )
     if nomor == 0:
         print("[INFO] Belum ada data tumbuh kembang untuk anak Anda.")
